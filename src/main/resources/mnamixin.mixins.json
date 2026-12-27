@@ -1,23 +1,13 @@
 {
   "required": true,
-  "package": "cc.unilock.mnamixin.mixin",
-  "compatibilityLevel": "JAVA_17",
-  "minVersion": "0.8",
-  "mixins": [
-    "GlobalLootModifiersMixin",
-    "RandomArtifactSpellMixin",
-    "RandomConstructPartMixin",
-    "RandomHatMixin",
-    "RandomJokeSpellMixin",
-    "RandomJournalPageMixin",
-    "RandomManaweaveRecipeMixin",
-    "RandomRunescribeRecipeMixin",
-    "RandomSilverSpellMixin",
-    "RandomSpellStaffMixin",
-    "RandomThaumaturgicLinkMixin"
-  ],
+  "package": "cc.unilock.mna.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
   "client": [],
   "injectors": {
     "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
   }
 }

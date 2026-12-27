@@ -1,126 +1,134 @@
 plugins {
-    id "dev.architectury.loom" version "1.5-SNAPSHOT"
-    id "maven-publish"
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.152'
+    id 'idea'
 }
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = mod_id
 }
 
-version = project.mod_version
-group = project.maven_group
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-loom {
-    forge {
-        mixinConfigs = [
-            "mnamixin.mixins.json"
-        ]
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
     }
 }
 
 repositories {
-    maven {
-        name = "NeoForged"
-        url = "https://maven.neoforged.net/releases/"
-    }
-    maven {
-        name = "ParchmentMC"
-        url = "https://maven.parchmentmc.org/"
-    }
-    maven {
-        name = "GeckoLib"
-        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
-        content {
-            includeGroupByRegex "software\\.bernie.*"
-            includeGroup "com.eliotlash.mclib"
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
         }
-    }
-    maven {
-        name = "Curse Maven"
-        url = "https://cursemaven.com/"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven/"
-        content {
+        filter {
             includeGroup "maven.modrinth"
         }
     }
 }
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.layered() {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_mappings}@zip")
-    }
-    forge "net.neoforged:forge:${project.forge_version}"
-
-    modImplementation "maven.modrinth:mana-and-artifice:${project.mna_version}"
-
-    modRuntimeOnly "curse.maven:roughly-enough-resources-325625:${project.rer_version}"
-    modRuntimeOnly "maven.modrinth:architectury-api:${project.architectury_version}"
-    modRuntimeOnly "maven.modrinth:cloth-config:${project.clothconfig_version}"
-    modRuntimeOnly "maven.modrinth:curios:${project.curios_version}"
-    modRuntimeOnly "maven.modrinth:rei:${project.rei_version}"
-    modRuntimeOnly "maven.modrinth:roughly-enough-items-hacks:${project.reihacks_version}"
-    modRuntimeOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${project.geckolib_version}"
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
 }
 
-processResources {
-    inputs.property "version", project.version
+dependencies {
+    implementation("maven.modrinth:mana-and-artifice:${project.mna_version}")
+    implementation("maven.modrinth:curios:${project.curios_version}")
+    implementation("maven.modrinth:geckolib:${project.geckolib_version}")
+    implementation("maven.modrinth:terrablender:${project.terrablender_version}")
 
-    filesMatching("META-INF/mods.toml") {
-        expand "version": project.version
+    localRuntime("maven.modrinth:emi:${project.emi_version}")
+    localRuntime("maven.modrinth:emi:${project.emi_loot_version}")
+    localRuntime("maven.modrinth:emi:${project.fzzy_config_version}")
+    localRuntime("maven.modrinth:emi:${project.kff_version}")
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            mod_homepage           : mod_homepage,
+            mod_sources            : mod_sources,
+            mod_issues             : mod_issues,
+            mna_version_range      : mna_version_range,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    it.options.release = 17
+    options.encoding = 'UTF-8'
 }
 
-java {
-    withSourcesJar()
-
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_${base.archivesName.get()}" }
-    }
-
-    manifest {
-        attributes([
-                "Specification-Title"     : project.mod_id,
-                "Specification-Vendor"    : project.mod_author,
-                "Specification-Version"   : "1",
-                "Implementation-Title"    : project.name,
-                "Implementation-Version"  : version,
-                "Implementation-Vendor"   : project.mod_author,
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-        ])
-    }
-}
-
-// Configure the maven publication
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
-
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
     }
 }
