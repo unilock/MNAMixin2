@@ -3,7 +3,10 @@
   "package": "cc.unilock.mna.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": [],
+  "client": [
+    "GuiInitMixin",
+    "HUDOverlayRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
