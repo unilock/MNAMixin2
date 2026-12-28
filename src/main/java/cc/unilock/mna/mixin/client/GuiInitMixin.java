@@ -1,4 +1,4 @@
-package cc.unilock.mna.mixin;
+package cc.unilock.mna.mixin.client;
 
 import com.mna.gui.GuiInit;
 import org.spongepowered.asm.mixin.Mixin;

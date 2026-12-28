@@ -2,10 +2,14 @@
   "required": true,
   "package": "cc.unilock.mna.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "FMLClientEventHandlersMixin",
+    "LivingRenderEventsMixin",
+    "PlayerRenderEventsMixin"
+  ],
   "client": [
-    "GuiInitMixin",
-    "HUDOverlayRendererMixin"
+    "client.GuiInitMixin",
+    "client.HUDOverlayRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

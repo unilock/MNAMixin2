@@ -1,1 +1,3 @@
-Fix for https://github.com/Mithion/Mana-And-Artifice/issues/1293
+# MNAMixin
+
+Fixes for various Mana and Artifice issues
