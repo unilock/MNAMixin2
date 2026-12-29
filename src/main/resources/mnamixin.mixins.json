@@ -3,6 +3,7 @@
   "package": "cc.unilock.mna.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EffectParticleSpawnerMixin",
     "FMLClientEventHandlersMixin",
     "LivingRenderEventsMixin",
     "PlayerRenderEventsMixin"
