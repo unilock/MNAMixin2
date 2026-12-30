@@ -9,6 +9,7 @@
     "PlayerRenderEventsMixin"
   ],
   "client": [
+    "client.ClientEventHandlerMixin",
     "client.GuiInitMixin",
     "client.HUDOverlayRendererMixin"
   ],
